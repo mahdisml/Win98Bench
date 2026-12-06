@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Browser 98</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Tahoma', 'MS Sans Serif', sans-serif;
+    font-size: 11px;
+  }
+
+  /* ---------- DESKTOP ---------- */
+  #desktop {
+    width: 100%; height: calc(100% - 32px);
+    background: #008080;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ---------- WINDOWS ---------- */
+  .window {
+    position: absolute;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: 1px 1px 0 #808080 inset, -1px -1px 0 #dfdfdf inset;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+  }
+
+  .title-bar {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: white;
+    padding: 3px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    cursor: move;
+    flex-shrink: 0;
+  }
+
+  .window.inactive .title-bar {
+    background: linear-gradient(90deg, #808080, #b5b5b5);
+  }
+
+  .title-bar-text {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .title-buttons { display: flex; gap: 2px; }
+
+  .title-btn {
+    width: 16px; height: 14px;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: black;
+    font-weight: bold;
+    line-height: 1;
+  }
+  .title-btn:active {
+    border-color: #404040 #ffffff #ffffff #404040;
+  }
+
+  .window-content {
+    flex: 1;
+    overflow: auto;
+    margin-top: 3px;
+    position: relative;
+  }
+
+  /* Win98 raised sunken borders */
+  .sunken {
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    background: white;
+  }
+
+  /* ---------- TASKBAR ---------- */
+  #taskbar {
+    height: 32px;
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    display: flex;
+    align-items: center;
+    padding: 2px 4px;
+    gap: 4px;
+    position: relative;
+  }
+
+  #start-button {
+    display: flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    font-weight: bold;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    cursor: pointer;
+    height: 26px;
+  }
+  #start-button.pressed {
+    border-color: #404040 #ffffff #ffffff #404040;
+  }
+
+  .win-logo {
+    width: 16px; height: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1px;
+    transform: skewY(-5deg);
+  }
+  .win-logo div:nth-child(1){ background: #ff0000; }
+  .win-logo div:nth-child(2){ background: #00aa00; }
+  .win-logo div:nth-child(3){ background: #0000ff; }
+  .win-logo div:nth-child(4){ background: #ffcc00; }
+
+  #taskbar-divider {
+    width: 2px; height: 24px;
+    border-left: 1px solid #808080;
+    border-right: 1px solid #ffffff;
+    margin: 0 2px;
+  }
+
+  #task-windows { flex: 1; display: flex; gap: 4px; overflow: hidden; }
+
+  .task-item {
+    display: flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    cursor: pointer;
+    height: 26px;
+    max-width: 160px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .task-item.active {
+    border-color: #404040 #ffffff #ffffff #404040;
+    background: #dfdfdf;
+    font-weight: bold;
+    box-shadow: 1px 1px 0 inset #808080;
+  }
+
+  #clock {
+    padding: 3px 10px;
+    border-left: 1px solid #808080;
+    border-top: 1px solid #808080;
+    border-right: 1px solid #ffffff;
+    border-bottom: 1px solid #ffffff;
+    height: 26px;
+    display: flex; align-items: center;
+  }
+
+  /* ---------- START MENU ---------- */
+  #start-menu {
+    position: absolute;
+    bottom: 32px; left: 0;
+    width: 220px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    display: none;
+    z-index: 9999;
+    padding: 2px;
+  }
+  #start-menu.open { display: flex; }
+
+  #start-sidebar {
+    width: 28px;
+    background: linear-gradient(#000080, #1084d0);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 8px;
+  }
+  #start-sidebar span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+
+  .start-items { flex: 1; display: flex; flex-direction: column; }
+
+  .start-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .start-item:hover { background: #000080; color: white; }
+
+  .start-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .start-separator {
+    height: 2px;
+    border-top: 1px solid #808080;
+    border-bottom: 1px solid #ffffff;
+    margin: 3px 4px;
+  }
+
+  /* ---------- DESKTOP ICONS ---------- */
+  .desktop-icon {
+    position: absolute;
+    width: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 2px;
+    cursor: pointer;
+    color: white;
+    text-align: center;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.7);
+  }
+  .desktop-icon.selected {
+    background: rgba(0,0,128,0.4);
+    outline: 1px dotted white;
+  }
+  .desktop-icon .icon { font-size: 32px; }
+
+  /* ---------- APP SPECIFIC ---------- */
+  #notes-area {
+    width: 100%; height: 100%;
+    resize: none;
+    border: none;
+    outline: none;
+    font-family: 'Fixedsys', 'Courier New', monospace;
+    font-size: 13px;
+    padding: 6px;
+  }
+
+  .calc-display {
+    background: white;
+    padding: 6px 8px;
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    margin: 4px;
+    min-height: 30px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+    flex: 1;
+  }
+
+  .calc-btn {
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 8px 0;
+    font-family: inherit;
+  }
+  .calc-btn:active { border-color: #404040 #ffffff #ffffff #404040; }
+  .calc-btn.op { color: #000080; }
+  .calc-btn.danger { color: #aa0000; }
+
+  .about-content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .about-content h2 {
+    color: #000080;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .about-box {
+    border: 1px solid #808080;
+    padding: 10px;
+    background: #dfdfdf;
+  }
+  .about-box b { color: #000080; }
+
+  .wallpaper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+  .wallpaper-thumb {
+    height: 50px;
+    cursor: pointer;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+  }
+  .wallpaper-thumb:hover { outline: 2px solid #000080; }
+
+  button.win-btn {
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    padding: 4px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+  }
+  button.win-btn:active { border-color: #404040 #ffffff #ffffff #404040; }
+
+  ::-webkit-scrollbar { width: 16px; }
+  ::-webkit-scrollbar-track { background: #dfdfdf; }
+  ::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+  }
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <!-- Desktop Icons -->
+  <div class="desktop-icon" style="top:15px; left:15px;" ondblclick="openApp('about')" onclick="selectIcon(this)">
+    <div class="icon">🖥️</div><div>My Computer</div>
+  </div>
+  <div class="desktop-icon" style="top:110px; left:15px;" ondblclick="openApp('notes')" onclick="selectIcon(this)">
+    <div class="icon">📝</div><div>Notes</div>
+  </div>
+  <div class="desktop-icon" style="top:205px; left:15px;" ondblclick="openApp('calculator')" onclick="selectIcon(this)">
+    <div class="icon">🧮</div><div>Calculator</div>
+  </div>
+  <div class="desktop-icon" style="top:300px; left:15px;" ondblclick="openApp('wallpaper')" onclick="selectIcon(this)">
+    <div class="icon">🎨</div><div>Wallpaper</div>
+  </div>
+</div>
+
+<!-- Start Menu -->
+<div id="start-menu">
+  <div id="start-sidebar"><span>Browser 98</span></div>
+  <div class="start-items">
+    <div class="start-item" onclick="openApp('notes'); toggleStart(false)">
+      <div class="start-icon">📝</div> Notes
+    </div>
+    <div class="start-item" onclick="openApp('calculator'); toggleStart(false)">
+      <div class="start-icon">🧮</div> Calculator
+    </div>
+    <div class="start-item" onclick="openApp('wallpaper'); toggleStart(false)">
+      <div class="start-icon">🎨</div> Change Wallpaper
+    </div>
+    <div class="start-separator"></div>
+    <div class="start-item" onclick="openApp('about'); toggleStart(false)">
+      <div class="start-icon">ℹ️</div> About This PC
+    </div>
+  </div>
+</div>
+
+<!-- Taskbar -->
+<div id="taskbar">
+  <div id="start-button" onclick="toggleStart()">
+    <div class="win-logo"><div></div><div></div><div></div><div></div></div>
+    Start
+  </div>
+  <div id="taskbar-divider"></div>
+  <div id="task-windows"></div>
+  <div id="clock">--:--</div>
+</div>
+
+<script>
+/* ================= WINDOW MANAGER ================= */
+let zCounter = 100;
+let activeWindow = null;
+const openWindows = {};
+
+const apps = {
+  about: {
+    title: 'About This PC', icon: '🖥️', width: 380, height: 320,
+    content: `
+      <div class="about-content">
+        <h2><span style="font-size:24px">🖥️</span> Browser 98</h2>
+        <div class="about-box">
+          <p><b>System:</b> Browser 98 (Version 4.10)</p>
+          <p><b>Registered to:</b> You, a Wonderful User</p>
+          <p><b>Processor:</b> JavaScript Engine &reg;</p>
+          <p><b>Memory:</b> Depends on your RAM</p>
+          <p><b>Display:</b> This Very Screen</p>
+        </div>
+        <p style="color:#555">It's better than the browser that must not be named.</p>
+        <div style="text-align:right"><button class="win-btn" onclick="closeWindow('about')">OK</button></div>
+      </div>`
+  },
+  notes: {
+    title: 'Notes - Notepad', icon: '📝', width: 420, height: 320,
+    content: `<textarea id="notes-area" class="sunken" placeholder="Type your notes here..."></textarea>`
+  },
+  calculator: {
+    title: 'Calculator', icon: '🧮', width: 240, height: 300,
+    content: `
+      <div style="display:flex; flex-direction:column; height:100%;">
+        <div class="calc-display sunken" id="calc-display">0</div>
+        <div class="calc-grid">
+          ${['C','←','%','/','7','8','9','*','4','5','6','-','1','2','3','+','±','0','.','=']
+            .map(b => {
+              let cls = 'calc-btn';
+              if (['/','*','-','+','='].includes(b)) cls += ' op';
+              if (['C','←','±'].includes(b)) cls += ' danger';
+              return `<button class="${cls}" onclick="calcPress('${b}')">${b}</button>`;
+            }).join('')}
+        </div>
+      </div>`
+  },
+  wallpaper: {
+    title: 'Display Properties', icon: '🎨', width: 340, height: 300,
+    content: `
+      <div style="padding:10px">
+        <p style="margin-bottom:8px; font-size:12px">Choose a wallpaper for your desktop:</p>
+        <div class="wallpaper-grid">
+          <div class="wallpaper-thumb" style="background:#008080" onclick="setWallpaper('#008080')" title="Teal"></div>
+          <div class="wallpaper-thumb" style="background:linear-gradient(135deg,#000080,#1084d0)" onclick="setWallpaper('linear-gradient(135deg,#000080,#1084d0)')" title="Blue"></div>
+          <div class="wallpaper-thumb" style="background:linear-gradient(180deg,#ff9933,#ffcc00)" onclick="setWallpaper('linear-gradient(180deg,#ff9933,#ffcc00)')" title="Sunset"></div>
+          <div class="wallpaper-thumb" style="background:linear-gradient(135deg,#2c3e50,#4ca1af)" onclick="setWallpaper('linear-gradient(135deg,#2c3e50,#4ca1af)')" title="Ocean"></div>
+          <div class="wallpaper-thumb" style="background:linear-gradient(135deg,#614385,#516395)" onclick="setWallpaper('linear-gradient(135deg,#614385,#516395)')" title="Purple"></div>
+          <div class="wallpaper-thumb" style="background:linear-gradient(135deg,#134e5e,#71b280)" onclick="setWallpaper('linear-gradient(135deg,#134e5e,#71b280)')" title="Green"></div>
+        </div>
+        <div style="text-align:right; margin-top:10px">
+          <button class="win-btn" onclick="closeWindow('wallpaper')">Close</button>
+        </div>
+      </div>`
+  }
+};
+
+function openApp(id) {
+  if (openWindows[id]) { focusWindow(id); return; }
+
+  const app = apps[id];
+  const win = document.createElement('div');
+  win.className = 'window';
+  win.id = 'win-' + id;
+  win.style.width = app.width + 'px';
+  win.style.height = app.height + 'px';
+  win.style.left = (60 + Object.keys(openWindows).length * 30) + 'px';
+  win.style.top = (40 + Object.keys(openWindows).length * 30) + 'px';
+  win.style.zIndex = ++zCounter;
+
+  win.innerHTML = `
+    <div class="title-bar">
+      <div class="title-bar-text"><span>${app.icon}</span> ${app.title}</div>
+      <div class="title-buttons">
+        <div class="title-btn" onclick="closeWindow('${id}')">✕</div>
+      </div>
+    </div>
+    <div class="window-content sunken">${app.content}</div>`;
+
+  document.getElementById('desktop').appendChild(win);
+  makeDraggable(win);
+  win.addEventListener('mousedown', () => focusWindow(id));
+
+  openWindows[id] = win;
+  addTaskItem(id);
+  focusWindow(id);
+
+  if (id === 'notes') {
+    document.getElementById('notes-area').value = localStorage.getItem('b98-notes') || '';
+    document.getElementById('notes-area').addEventListener('input', e => {
+      localStorage.setItem('b98-notes', e.target.value);
+    });
+  }
+}
+
+function closeWindow(id) {
+  if (!openWindows[id]) return;
+  openWindows[id].remove();
+  delete openWindows[id];
+  const task = document.getElementById('task-' + id);
+  if (task) task.remove();
+  if (activeWindow === id) activeWindow = null;
+}
+
+function focusWindow(id) {
+  if (!openWindows[id]) return;
+  document.querySelectorAll('.window').forEach(w => w.classList.add('inactive'));
+  openWindows[id].classList.remove('inactive');
+  openWindows[id].style.zIndex = ++zCounter;
+  document.querySelectorAll('.task-item').forEach(t => t.classList.remove('active'));
+  const task = document.getElementById('task-' + id);
+  if (task) task.classList.add('active');
+  activeWindow = id;
+}
+
+function addTaskItem(id) {
+  const btn = document.createElement('div');
+  btn.className = 'task-item';
+  btn.id = 'task-' + id;
+  btn.innerHTML = `<span>${apps[id].icon}</span> ${apps[id].title}`;
+  btn.onclick = () => {
+    if (activeWindow === id) {
+      openWindows[id].style.display = 'none';
+    } else {
+      openWindows[id].style.display = 'flex';
+      focusWindow(id);
+    }
+  };
+  document.getElementById('task-windows').appendChild(btn);
+}
+
+/* ================= DRAGGING ================= */
+function makeDraggable(win) {
+  const bar = win.querySelector('.title-bar');
+  let offsetX, offsetY, dragging = false;
+
+  bar.addEventListener('mousedown', e => {
+    if (e.target.classList.contains('title-btn')) return;
+    dragging = true;
+    offsetX = e.clientX - win.offsetLeft;
+    offsetY = e.clientY - win.offsetTop;
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const desktop = document.getElementById('desktop');
+    let x = e.clientX - offsetX;
+    let y = e.clientY - offsetY;
+    x = Math.max(-win.width + 80, Math.min(x, desktop.clientWidth - 40));
+    y = Math.max(0, Math.min(y, desktop.clientHeight - 30));
+    win.style.left = x + 'px';
+    win.style.top = y + 'px';
+  });
+
+  document.addEventListener('mouseup', () => dragging = false);
+}
+
+/* ================= START MENU ================= */
+function toggleStart(forceClose) {
+  const menu = document.getElementById('start-menu');
+  const btn = document.getElementById('start-button');
+  const open = forceClose === false ? false : !menu.classList.contains('open');
+  menu.classList.toggle('open', open);
+  btn.classList.toggle('pressed', open);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#start-menu') && !e.target.closest('#start-button')) {
+    toggleStart(false);
+  }
+  if (!e.target.closest('.desktop-icon')) {
+    document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+  }
+});
+
+function selectIcon(icon) {
+  document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+  icon.classList.add('selected');
+}
+
+/* ================= WALLPAPER ================= */
+function setWallpaper(wp) {
+  document.getElementById('desktop').style.background = wp;
+  localStorage.setItem('b98-wallpaper', wp);
+}
+
+const savedWallpaper = localStorage.getItem('b98-wallpaper');
+if (savedWallpaper) setWallpaper(savedWallpaper);
+
+/* ================= CALCULATOR ================= */
+let calcState = { current: '0', previous: null, op: null, fresh: true };
+
+function calcPress(key) {
+  const d = document.getElementById('calc-display');
+  if (!d) return;
+
+  if (key >= '0' && key <= '9' || key === '.') {
+    if (calcState.fresh) {
+      calcState.current = key === '.' ? '0.' : key;
+      calcState.fresh = false;
+    } else {
+      if (key === '.' && calcState.current.includes('.')) return;
+      calcState.current += key;
+    }
+  }
+  else if (key === 'C') { calcState = { current: '0', previous: null, op: null, fresh: true }; }
+  else if (key === '←') {
+    calcState.current = calcState.current.length > 1 ? calcState.current.slice(0, -1) : '0';
+  }
+  else if (key === '±') {
+    calcState.current = calcState.current.startsWith('-')
+      ? calcState.current.slice(1)
+      : '-' + calcState.current;
+  }
+  else if (key === '%') {
+    calcState.current = String(parseFloat(calcState.current) / 100);
+  }
+  else if (['+','-','*','/'].includes(key)) {
+    if (calcState.op && !calcState.fresh) {
+      calcState.current = String(calcCompute());
+    }
+    calcState.previous = parseFloat(calcState.current);
+    calcState.op = key;
+    calcState.fresh = true;
+  }
+  else if (key === '=') {
+    if (calcState.op && calcState.previous !== null) {
+      calcState.current = String(calcCompute());
+      calcState.op = null;
+      calcState.previous = null;
+      calcState.fresh = true;
+    }
+  }
+
+  let display = calcState.current;
+  if (display.length > 14) display = parseFloat(display).toExponential(6);
+  d.textContent = display;
+}
+
+function calcCompute() {
+  const a = calcState.previous, b = parseFloat(calcState.current);
+  switch (calcState.op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return b === 0 ? 'Error' : a / b;
+  }
+}
+
+/* ================= CLOCK ================= */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ================= BOOT ================= */
+window.addEventListener('load', () => {
+  setTimeout(() => openApp('about'), 300);
+});
+</script>
+</body>
+</html>
