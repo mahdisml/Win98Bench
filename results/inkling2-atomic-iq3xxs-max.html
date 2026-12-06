@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser OS 98</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 4.6l7.5-1.3V11H4z' fill='%23f0473e'/%3E%3Cpath d='M12.5 3.2L20 2v9h-7.5z' fill='%233ac466'/%3E%3Cpath d='M4 12h7.5v7.7L4 19.4z' fill='%233b79f0'/%3E%3Cpath d='M12.5 12H20v6.9l-7.5-1.3z' fill='%23f6e14e'/%3E%3C/svg%3E">
+<style>
+:root {
+  --silver:#c0c0c0; --light:#dfdfdf; --white:#ffffff; --dark:#808080; --black:#0a0a0a;
+  --navy:#000080; --blue:#1084d0;
+}
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  margin:0; overflow:hidden; background:#008080;
+  font-family:Tahoma, 'Segoe UI', Verdana, sans-serif; font-size:12px; color:#000;
+}
+button { font-family:inherit; color:inherit; }
+[hidden] { display:none !important; }
+
+/* ---------- raised / sunken bevels ---------- */
+.raised {
+  background:var(--silver);
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+}
+.sunken {
+  background:#fff;
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+
+/* ---------- desktop ---------- */
+#desktop { position:fixed; inset:0; z-index:1; background:#008080; user-select:none; }
+#icons { position:fixed; top:14px; left:12px; z-index:2; display:flex; flex-direction:column; gap:16px; }
+.d-icon {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  width:82px; padding:3px; background:transparent; border:none; cursor:pointer; user-select:none;
+}
+.d-icon .ic { width:40px; height:40px; filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45)); position:relative; }
+.d-icon .ic svg { width:100%; height:100%; display:block; }
+.d-icon .lbl { max-width:82px; text-align:center; font-size:11px; line-height:1.3; color:#fff; text-shadow:1px 1px 0 #000; }
+.d-icon:hover .lbl { text-decoration:underline; }
+.d-icon.sel .lbl { background:#000080; color:#fff; text-shadow:none; outline:1px dotted #ffc55e; }
+
+/* ---------- windows ---------- */
+#windows { position:fixed; inset:0; z-index:5; pointer-events:none; }
+.window {
+  position:absolute; pointer-events:auto; display:flex; flex-direction:column;
+  min-width:230px; min-height:130px;
+  background:var(--silver); border:1px solid var(--black);
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+  padding:2px;
+}
+.window.win-in { animation:winIn .18s ease-out; }
+@keyframes winIn { from { transform:scale(.96); opacity:.3; } to { transform:scale(1); opacity:1; } }
+.window.maximized { left:0 !important; top:0 !important; width:100% !important; height:calc(100% - 34px) !important; }
+.title-bar {
+  height:22px; flex:0 0 auto; display:flex; align-items:center; gap:5px;
+  padding:0 3px; user-select:none; touch-action:none;
+  background:linear-gradient(90deg, #7b7b7b, #b5b5b5); color:#fff;
+  cursor:grab;
+}
+.title-bar:active { cursor:grabbing; }
+.window.active .title-bar { background:linear-gradient(90deg, var(--navy), var(--blue)); }
+.tb-icon { width:16px; height:16px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
+.tb-icon svg { width:14px; height:14px; display:block; }
+.tb-title {
+  flex:1; font-weight:700; font-size:11.5px; letter-spacing:.3px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px 0 rgba(0,0,0,.35);
+}
+.tb-btns { display:flex; gap:2px; }
+.tb-btn {
+  width:20px; height:17px; padding:0; border:none; background:var(--silver); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; color:#000;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+}
+.tb-btn:active {
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.tb-btn:active svg { transform:translate(1px,1px); }
+.tb-btn svg { width:11px; height:11px; display:block; }
+.win-body { flex:1; min-height:0; overflow:auto; padding:4px; }
+
+/* scrollbars (retro) */
+::-webkit-scrollbar { width:14px; height:14px; }
+::-webkit-scrollbar-track { background:#e7e3db; background:repeating-conic-gradient(#e7e3db 0% 25%, #f6f2ec 0% 50%) 0 0 / 4px 4px; }
+::-webkit-scrollbar-thumb { background:var(--silver); border:1px solid #808080; }
+
+/* ---------- taskbar ---------- */
+#taskbar {
+  position:fixed; left:0; right:0; bottom:0; height:34px; z-index:1000;
+  display:flex; align-items:center; gap:6px; padding:3px 6px;
+  background:var(--silver); border-top:1px solid #ffffff; box-shadow:inset 0 1px #dfdfdf;
+}
+#start-btn {
+  height:26px; padding:0 12px 0 8px; gap:6px; display:flex; align-items:center;
+  background:var(--silver); border:none; cursor:pointer; font-weight:700; font-size:12px;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+}
+#start-btn svg { width:17px; height:17px; display:block; }
+#start-btn.open {
+  background:#d8d4cc; font-style:normal;
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+#win-btns { flex:1; display:flex; gap:4px; height:100%; align-items:center; overflow:hidden; }
+.taskbar-btn {
+  flex:1 1 90px; min-width:90px; max-width:160px; height:26px; padding:0 8px;
+  display:flex; align-items:center; gap:6px; background:var(--silver); border:none; cursor:pointer;
+  font-size:11px; text-align:left;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+}
+.taskbar-btn .tb-ico { width:15px; height:15px; flex:0 0 auto; display:flex; }
+.taskbar-btn .tb-ico svg { width:100%; height:100%; display:block; }
+.taskbar-btn .tb-tx { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.taskbar-btn.active {
+  background:#e2ded6; font-weight:600;
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+#tray {
+  margin-left:auto; height:26px; padding:0 10px; display:flex; align-items:center;
+  background:var(--silver);
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+#tray span { font-size:11px; white-space:nowrap; }
+
+/* ---------- menus ---------- */
+#start-menu, #context-menu {
+  position:fixed; z-index:1001; background:var(--silver); border:1px solid var(--black);
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--white),
+              inset -2px -2px var(--black), inset 2px 2px var(--light),
+              4px 4px 0 rgba(0,0,0,.28);
+  padding:2px;
+  display:flex; flex-direction:column;
+}
+#start-menu { bottom:36px; left:2px; min-width:238px; flex-direction:row; }
+#start-menu { flex-direction:row; }
+.sm-banner {
+  writing-mode:vertical-rl; transform:rotate(180deg);
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(to top, var(--navy) 5%, var(--blue) 90%);
+  color:#fff; font-weight:900; font-size:18px; letter-spacing:3px;
+  padding:10px 5px; white-space:nowrap; text-shadow:1px 1px 2px #000; flex:0 0 auto;
+}
+.sm-items { flex:1; display:flex; flex-direction:column; padding:2px; min-width:0; }
+.sm-item {
+  display:flex; align-items:center; gap:9px; padding:7px 10px;
+  background:transparent; border:none; text-align:left; font-size:11.5px; cursor:pointer; border-radius:0;
+}
+.sm-item:hover { background:var(--navy); color:#fff; }
+.sm-item.danger:hover { background:#a00; color:#fff; }
+.sm-item .mi-ic { width:22px; height:22px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
+.sm-item .mi-ic svg { width:100%; height:100%; display:block; }
+.sm-sep { height:2px; margin:3px 3px; box-shadow:inset 0 1px var(--dark), inset 0 -1px #fff; }
+#context-menu { display:flex; flex-direction:column; min-width:200px; z-index:1002; }
+
+/* ---------- shutdown ---------- */
+#shutdown {
+  position:fixed; inset:0; z-index:1003; background:#000; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+}
+.shutdown-msg {
+  font-family:'Courier New', monospace; font-weight:700; font-size:clamp(18px, 3.4vw, 30px);
+  color:#ff9d00; letter-spacing:2px; line-height:1.7; text-shadow:0 0 10px rgba(255,149,0,.6);
+  margin:0; padding:0 16px;
+}
+.shutdown-hint { color:#7a6a4a; font-size:12px; letter-spacing:1px; margin-top:30px; font-family:'Courier New', monospace; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:90px; height:25px; padding:0 14px; background:var(--silver); cursor:pointer;
+  font-size:11.5px; border:none;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+}
+.btn:active {
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.btn:focus-visible, .sm-item:focus-visible, .wp-thumb:focus-visible, .calc-btn:focus-visible, .btn:focus-visible {
+  outline:1px dotted #000; outline-offset:-5px;
+}
+
+/* ---------- about ---------- */
+.about { height:100%; display:flex; flex-direction:column; padding:2px; }
+.about-hero { display:flex; align-items:center; gap:14px; padding:10px 8px 8px; }
+.about-logo {
+  width:66px; height:66px; flex:0 0 auto; background:#fff; display:flex; align-items:center; justify-content:center;
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.about-logo svg { width:46px; height:46px; display:block; }
+.about-hero h1 { margin:0 0 5px; font-size:20px; font-weight:800; color:var(--navy); letter-spacing:.5px; }
+.about-hero h1 span { color:var(--blue); }
+.about-hero p { margin:0; font-size:11px; color:#333; line-height:1.5; }
+.about-info { border-top:1px solid #808080; border-bottom:1px solid #fff; margin:2px 8px; padding:7px 2px; }
+.about-row { display:flex; justify-content:space-between; gap:20px; font-size:11.5px; padding:4px 2px; color:#555; }
+.about-row b { color:#000; font-weight:600; text-align:right; }
+.about-actions { margin-top:auto; padding:10px 0 4px; display:flex; justify-content:center; }
+
+/* ---------- notes ---------- */
+.notes-wrap { display:flex; flex-direction:column; height:100%; }
+.notes-area {
+  flex:1; min-height:0; resize:none; padding:8px; outline:none; background:#fffdf0;
+  font:13px/1.55 'Courier New', monospace; color:#111;
+  border:none;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.status-bar { display:flex; gap:4px; padding-top:6px; }
+.status {
+  padding:3px 7px; font-size:10.5px; color:#222; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px var(--dark); background:var(--silver); min-height:19px;
+}
+.status-ln { flex:0 0 auto; min-width:96px; }
+.status-w { flex:1; }
+
+/* ---------- calculator ---------- */
+.calc { display:flex; flex-direction:column; height:100%; }
+.calc-display {
+  margin:2px 2px 0; background:#0b0f0b;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+  padding:6px 8px 7px;
+}
+.calc-history { min-height:14px; font-size:10px; color:#4d8a58; text-align:right; font-family:'Courier New',monospace; letter-spacing:1px; }
+.calc-screen { font:700 24px 'Courier New',monospace; color:#a4f4b2; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.calc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; padding:6px 4px 4px; flex:1; align-content:start; }
+.calc-btn {
+  border:none; height:33px; background:var(--silver); cursor:pointer; font-size:13px; font-weight:600;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--white),
+              inset -2px -2px var(--dark), inset 2px 2px var(--light);
+  display:flex; align-items:center; justify-content:center;
+}
+.calc-btn:active {
+  box-shadow: inset -1px -1px var(--white), inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.calc-btn.op { font-size:16px; font-weight:700; color:var(--navy); }
+.calc-btn.mem { font-size:10px; font-weight:600; color:#444; }
+.calc-btn.func { font-size:14px; }
+.calc-btn.ac { color:#a00; font-weight:700; }
+.calc-btn.eq { background:var(--navy); color:#fff; font-weight:700; font-size:15px; }
+.calc-btn:active { transform:translate(1px,1px); }
+
+/* ---------- wallpaper ---------- */
+.wp-wrap { display:flex; flex-direction:column; height:100%; padding:2px; }
+.wp-note { padding:4px 4px 2px; font-size:11px; color:#222; }
+.wp-grid { flex:1; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:8px 4px 4px; overflow:auto; align-content:start; }
+.wp-thumb { display:flex; flex-direction:column; align-items:center; gap:5px; background:transparent; border:none; cursor:pointer; padding:2px; }
+.wp-grad {
+  width:100%; aspect-ratio:4/3; display:block; position:relative;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px var(--black),
+              inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.wp-grad::after { content:''; position:absolute; inset:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
+.wp-name { font-size:10px; color:#111; text-align:center; }
+.wp-thumb:hover .wp-grad { outline:2px solid #000; outline-offset:1px; }
+.wp-thumb.active .wp-grad { outline:2px solid #000080; outline-offset:1px; }
+.wp-thumb.active .wp-name { font-weight:700; color:#000080; }
+.wp-thumb.active .wp-grad::before { content:'✓'; position:absolute; z-index:1; top:3px; right:4px; color:#fff; font-weight:700; text-shadow:0 1px 1px #000; font-size:12px; }
+
+/* ---------- recycle ---------- */
+.bin-wrap { display:flex; flex-direction:column; align-items:center; padding:26px 16px; text-align:center; height:100%; justify-content:center; }
+.bin-ic { width:72px; height:72px; filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3)); }
+.bin-ic svg { width:100%; height:100%; display:block; }
+.bin-msg { margin:10px 0 2px; font-size:12.5px; font-weight:600; }
+.bin-sub { margin:0; font-size:11px; color:#444; }
+
+@media (max-width: 520px) {
+  .sm-banner { font-size:14px; letter-spacing:2px; }
+  .sm-item { font-size:11px; }
+  #start-menu { max-width:calc(100vw - 6px); }
+  .wp-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div id="desktop"></div>
+<div id="icons"></div>
+<div id="windows"></div>
+
+<div id="start-menu" hidden>
+  <div class="sm-banner"><span>Browser OS 98</span></div>
+  <div class="sm-items"></div>
+</div>
+
+<div id="context-menu" hidden></div>
+
+<div id="taskbar">
+  <button id="start-btn" aria-haspopup="true" aria-expanded="false">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 4.6l7.5-1.3V11H4z" fill="#f0473e"/><path d="M12.5 3.2L20 2v9h-7.5z" fill="#3ac466"/><path d="M4 12h7.5v7.7L4 19.4z" fill="#3b79f0"/><path d="M12.5 12H20v6.9l-7.5-1.3z" fill="#f6e14e"/></svg>
+    <span>Start</span>
+  </button>
+  <div id="win-btns"></div>
+  <div id="tray"><span id="clock">--:--</span></div>
+</div>
+
+<div id="shutdown" hidden>
+  <div class="shutdown-inner">
+    <p class="shutdown-msg">It's now safe to turn off<br>your computer.</p>
+    <p class="shutdown-hint">— click anywhere to power on —</p>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ================= icons ================= */
+const ICONS = {
+  flag: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 4.6l7.5-1.3V11H4z" fill="#f0473e"/><path d="M12.5 3.2L20 2v9h-7.5z" fill="#3ac466"/><path d="M4 12h7.5v7.7L4 19.4z" fill="#3b79f0"/><path d="M12.5 12H20v6.9l-7.5-1.3z" fill="#f6e14e"/></svg>`,
+  computer: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="26" height="17" rx="2.4" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.4"/><rect x="6" y="7.5" width="20" height="11" fill="#5ab0f0"/><path d="M6 17.5l5.5-4 5.5 4 4-3 6 3z" fill="#3e8f3f"/><rect x="13" y="22" width="6" height="3" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.2"/><rect x="9" y="25" width="14" height="2.6" rx="1" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.2"/></svg>`,
+  note: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 3.5h13.5l4.5 4.5v20.5H7.5z" fill="#fff8dc" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/><path d="M21 3.5v4.5h4.5" fill="#ffd75e" stroke="#0a0a0a" stroke-width="1.2" stroke-linejoin="round"/><line x1="11" y1="13.5" x2="22" y2="13.5" stroke="#c9b89e" stroke-width="1.6"/><line x1="11" y1="17.5" x2="22" y2="17.5" stroke="#c9b89e" stroke-width="1.6"/><line x1="11" y1="21.5" x2="17.5" y2="21.5" stroke="#c9b89e" stroke-width="1.6"/></svg>`,
+  calc: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="2.5" width="20" height="27" rx="2" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.5"/><rect x="8.5" y="5.5" width="15" height="5" fill="#0d1117" stroke="#0a0a0a" stroke-width="1"/><rect x="8.5" y="7.4" width="15" height="1.2" fill="#1f7a3a"/><g fill="#0d1117"><rect x="8.5" y="12.5" width="3.2" height="2.6"/><rect x="13" y="12.5" width="3.2" height="2.6"/><rect x="17.5" y="12.5" width="3.2" height="2.6"/><rect x="22" y="12.5" width="2.6" height="2.6"/><rect x="8.5" y="17" width="3.2" height="2.6"/><rect x="13" y="17" width="3.2" height="2.6"/><rect x="17.5" y="17" width="3.2" height="2.6"/><rect x="22" y="17" width="2.6" height="2.6"/></g><rect x="8.5" y="21.5" width="15.5" height="2.4" fill="#0d1117"/></svg>`,
+  display: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="2.5" y="5.5" width="27" height="18.5" rx="2" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.4"/><rect x="5.5" y="8" width="21" height="13.5" fill="#7ec8e3"/><circle cx="21.5" cy="11.5" r="2.2" fill="#ffe08a"/><path d="M5.5 17l5.5-6 5 6 4.5-5 5 5z" fill="#2f7a4f"/><path d="M16 24v2.5" stroke="#0a0a0a" stroke-width="2"/><rect x="9.5" y="26.5" width="13" height="2.8" rx="1.2" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.2"/></svg>`,
+  bin: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 11h17l-1.6 18.5H9.1z" fill="#d6d3ce" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 8.5h21v2.6H5.5z" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.3"/><rect x="12.5" y="5.8" width="7" height="2.7" rx="1" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.1"/><path d="M12 13.5v10M16 13.5v10M20 13.5v10" stroke="#0a0a0a" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/></svg>`,
+  info: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="13" fill="#c0c0c0" stroke="#0a0a0a" stroke-width="1.6"/><circle cx="16" cy="10.2" r="2.5" fill="#000080"/><rect x="13.4" y="14" width="5.2" height="10" rx="2.4" fill="#000080"/></svg>`,
+  power: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 4.5v9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M9.3 10.3 A9.5 9.5 0 1 0 22.7 10.3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>`
+};
+
+/* title-bar glyphs */
+const SVG = {
+  MIN: `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><rect x="1.6" y="7.2" width="6.8" height="1.8" fill="currentColor"/></svg>`,
+  MAX: `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><rect x="1.4" y="2" width="7.2" height="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="1.4" y="1.6" width="7.2" height="2.3" fill="currentColor"/></svg>`,
+  RESTORE: `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><rect x="2.4" y="1" width="6.2" height="4.8" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="0.8" y="3.6" width="6.2" height="5.2" fill="#c0c0c0" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  CLOSE: `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><path d="M2.2 2.2l5.6 5.6M7.8 2.2l-5.6 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`
+};
+
+/* ================= data / storage ================= */
+const WALLPAPERS = [
+  { id:'teal',    name:'Classic Teal', css:'#008080' },
+  { id:'ocean',   name:'Ocean',        css:'linear-gradient(180deg, #1d72a8 0%, #6dd5ed 100%)' },
+  { id:'desert',  name:'Desert',       css:'linear-gradient(180deg, #f9c65b 0%, #f3710d 100%)' },
+  { id:'forest',  name:'Forest',       css:'linear-gradient(180deg, #153e2a 0%, #3e7d4f 55%, #a7c957 100%)' },
+  { id:'lavender',name:'Lavender',     css:'linear-gradient(180deg, #1f0559 0%, #7a3fa0 55%, #d9b8e6 100%)' },
+  { id:'sunset',  name:'Sunset',       css:'linear-gradient(180deg, #fc6076 0%, #302b63 100%)' },
+  { id:'carbon',  name:'Carbon',       css:'repeating-linear-gradient(45deg, #262626 0px, #262626 4px, #333333 4px, #333333 8px)' },
+  { id:'galaxy',  name:'Galaxy',       css:'radial-gradient(ellipse at 50% -20%, #5b7fd4 0%, #1e2a5e 45%, #050510 85%)' }
+];
+const LS_WALLPAPER = 'browseros:wallpaper';
+const LS_NOTES = 'browseros:notes';
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let uid = 0, zTop = 20;
+let wallpaperId = store.get(LS_WALLPAPER, 'teal');
+if (!WALLPAPERS.find(w => w.id === wallpaperId)) wallpaperId = 'teal';
+const openWindows = new Map();
+const bootTime = Date.now();
+
+const desktopEl = document.getElementById('desktop');
+const iconsEl = document.getElementById('icons');
+const windowsEl = document.getElementById('windows');
+const startBtn = document.getElementById('start-btn');
+const startMenu = document.getElementById('start-menu');
+const contextMenu = document.getElementById('context-menu');
+const winBtnsEl = document.getElementById('win-btns');
+const clockEl = document.getElementById('clock');
+const shutdownEl = document.getElementById('shutdown');
+
+/* ================= wallpaper ================= */
+function applyWallpaper(id) {
+  const w = WALLPAPERS.find(x => x.id === id);
+  if (!w) return;
+  wallpaperId = id;
+  desktopEl.style.background = w.css;
+  store.set(LS_WALLPAPER, id);
+}
+
+/* ================= window manager ================= */
+function createWindow({ app, title, icon, width = 420, height = 360, max = true, body, postInit }) {
+  const id = 'win' + (++uid);
+  const w = Math.min(width, window.innerWidth - 12);
+  const h = Math.min(height, window.innerHeight - 46);
+  const win = document.createElement('div');
+  win.className = 'window win-in';
+  win.dataset.id = id;
+  if (app) win.dataset.app = app;
+  win.style.width = w + 'px'; win.style.height = h + 'px';
+
+  const x = Math.max(8, Math.floor((window.innerWidth - w) / 2) + ((uid * 37) % 120 - 60));
+  const y = Math.max(6, Math.floor((window.innerHeight - 44 - h) / 2) + ((uid * 29) % 90 - 45));
+  win.style.left = Math.min(x, window.innerWidth - w - 4) + 'px';
+  win.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 40)) + 'px';
+
+  win.innerHTML =
+    '<div class="title-bar">' +
+      '<span class="tb-icon">' + ICONS[icon] + '</span>' +
+      '<span class="tb-title">' + title + '</span>' +
+      '<span class="tb-btns">' +
+        '<button class="tb-btn btn-min" aria-label="Minimize" title="Minimize">' + SVG.MIN + '</button>' +
+        (max ? '<button class="tb-btn btn-max" aria-label="Maximize" title="Maximize">' + SVG.MAX + '</button>' : '') +
+        '<button class="tb-btn btn-close" aria-label="Close" title="Close">' + SVG.CLOSE + '</button>' +
+      '</span>' +
+    '</div>' +
+    '<div class="win-body">' + body + '</div>';
+
+  windowsEl.appendChild(win);
+  win.addEventListener('animationend', () => win.classList.remove('win-in'), { once: true });
+
+  const btn = document.createElement('button');
+  btn.className = 'taskbar-btn'; btn.type = 'button';
+  btn.innerHTML = '<span class="tb-ico">' + ICONS[icon] + '</span><span class="tb-tx"></span>';
+  btn.querySelector('.tb-tx').textContent = title;
+  btn.addEventListener('click', () => {
+    if (win.style.display === 'none') restoreWindow(id);
+    else if (win.classList.contains('active')) minimizeWindow(win);
+    else focusWindow(id);
+  });
+  winBtnsEl.appendChild(btn);
+  openWindows.set(id, { el: win, btn: btn });
+
+  win.addEventListener('pointerdown', () => focusWindow(id), true);
+  attachDrag(win, max);
+
+  win.querySelector('.btn-min').addEventListener('click', () => minimizeWindow(win));
+  if (max) win.querySelector('.btn-max').addEventListener('click', () => toggleMax(win));
+  win.querySelector('.btn-close').addEventListener('click', () => closeWindow(id));
+
+  postInit && postInit(win, id);
+  focusWindow(id);
+  return id;
+}
+
+function setWindowTitle(win, text) {
+  const t = win.querySelector('.tb-title'); if (t) t.textContent = text;
+  const w = openWindows.get(win.dataset.id);
+  if (w) { const tx = w.btn.querySelector('.tb-tx'); if (tx) tx.textContent = text; }
+}
+
+function focusWindow(id) {
+  const w = openWindows.get(id); if (!w) return;
+  zTop++;
+  w.el.style.zIndex = zTop;
+  document.querySelectorAll('.window.active').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.taskbar-btn.active').forEach(x => x.classList.remove('active'));
+  w.el.classList.add('active');
+  w.btn.classList.add('active');
+}
+
+function minimizeWindow(win) {
+  win.style.display = 'none';
+  win.classList.remove('active');
+  const w = openWindows.get(win.dataset.id);
+  if (w) w.btn.classList.remove('active');
+}
+
+function restoreWindow(id) {
+  const w = openWindows.get(id); if (!w) return;
+  w.el.style.display = '';
+  focusWindow(id);
+}
+
+function closeWindow(id) {
+  const w = openWindows.get(id); if (!w) return;
+  w.el.remove(); w.btn.remove();
+  openWindows.delete(id);
+  const top = [...openWindows.entries()]
+    .map(([k, x]) => ({ k: k, z: parseInt(x.el.style.zIndex || '0', 10) }))
+    .sort((a, b) => b.z - a.z)[0];
+  if (top) focusWindow(top.k);
+}
+
+function toggleMax(win) {
+  const maxBtn = win.querySelector('.btn-max');
+  if (win.classList.contains('maximized')) {
+    const r = JSON.parse(win.dataset.prevRect);
+    win.classList.remove('maximized');
+    Object.assign(win.style, { left: r.left, top: r.top, width: r.width, height: r.height });
+    if (maxBtn) { maxBtn.innerHTML = SVG.MAX; maxBtn.title = 'Maximize'; }
+  } else {
+    win.dataset.prevRect = JSON.stringify({ left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height });
+    win.classList.add('maximized');
+    if (maxBtn) { maxBtn.innerHTML = SVG.RESTORE; maxBtn.title = 'Restore'; }
+  }
+}
+
+function attachDrag(win, max) {
+  const bar = win.querySelector('.title-bar');
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    if (e.target.closest('.tb-btn')) return;
+    if (win.classList.contains('maximized')) return;
+    e.preventDefault();
+    focusWindow(win.dataset.id);
+    const sx = e.clientX, sy = e.clientY;
+    const ox = win.offsetLeft, oy = win.offsetTop;
+    const move = ev => {
+      win.style.left = Math.max(-1, Math.min(window.innerWidth - 60, ox + ev.clientX - sx)) + 'px';
+      win.style.top = Math.max(0, Math.min(window.innerHeight - 60, oy + ev.clientY - sy)) + 'px';
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+  bar.addEventListener('dblclick', e => {
+    if (e.target.closest('.tb-btn')) return;
+    if (max) toggleMax(win);
+  });
+}
+
+function openAppWindow(appId, spec) {
+  const existing = [...openWindows.values()].find(w => w.el.dataset.app === appId);
+  if (existing) {
+    if (existing.el.style.display === 'none') restoreWindow(existing.el.dataset.id);
+    else focusWindow(existing.el.dataset.id);
+    return;
+  }
+  createWindow({ app: appId, ...spec });
+}
+
+/* ================= about ================= */
+function aboutBody() {
+  return '' +
+    '<div class="about">' +
+      '<div class="about-hero">' +
+        '<span class="about-logo">' + ICONS.flag + '</span>' +
+        '<div class="about-hero-text">' +
+          '<h1>Browser OS <span>98</span></h1>' +
+          '<p>A retro desktop environment,<br>running entirely in your browser.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="about-info">' +
+        '<div class="about-row"><span>Registered to</span><b>You</b></div>' +
+        '<div class="about-row"><span>Processor</span><b>Browser Engine 2.0</b></div>' +
+        '<div class="about-row"><span>Memory</span><b>64 MB RAM (simulated)</b></div>' +
+        '<div class="about-row"><span>Display</span><b id="aboutDisplay">–</b></div>' +
+        '<div class="about-row"><span>Uptime</span><b id="aboutUptime">00:00:00</b></div>' +
+      '</div>' +
+      '<div class="about-actions"><button class="btn about-ok" type="button">OK</button></div>' +
+    '</div>';
+}
+function openAbout() {
+  openAppWindow('about', { title:'About PC', icon:'info', width:420, height:352, max:false, body: aboutBody(), postInit: (win, id) => {
+    win.querySelector('.about-ok').addEventListener('click', () => closeWindow(id));
+  } });
+}
+
+/* ================= notes ================= */
+function notesBody() {
+  return '' +
+    '<div class="notes-wrap">' +
+      '<textarea class="notes-area" spellcheck="false" placeholder="Start typing your note…"></textarea>' +
+      '<div class="status-bar"><span class="status status-ln">Ln 1, Col 1</span><span class="status status-w">0 words</span></div>' +
+    '</div>';
+}
+function openNotes() {
+  openAppWindow('notes', { title:'Untitled - Notes', icon:'note', width:470, height:400, body: notesBody(), postInit: (win) => {
+    const ta = win.querySelector('textarea');
+    const ln = win.querySelector('.status-ln');
+    const wEl = win.querySelector('.status-w');
+    const setStatus = () => {
+      const pos = ta.selectionStart || 0;
+      const before = ta.value.slice(0, pos);
+      const line = before.split('\n').length;
+      const col = pos - before.lastIndexOf('\n');
+      ln.textContent = 'Ln ' + line + ', Col ' + col;
+      const words = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+      wEl.textContent = words + ' word' + (words === 1 ? '' : 's');
+      const first = ta.value.split('\n')[0].trim();
+      setWindowTitle(win, (first || 'Untitled') + ' - Notes');
+    };
+    ta.value = store.get(LS_NOTES, '');
+    ta.addEventListener('input', () => { store.set(LS_NOTES, ta.value); setStatus(); });
+    ta.addEventListener('keyup', setStatus);
+    ta.addEventListener('click', setStatus);
+    ta.addEventListener('keydown', setStatus);
+    ta.addEventListener('focus', setStatus);
+    ta.addEventListener('select', setStatus);
+    setStatus();
+  } });
+}
+
+/* ================= calculator ================= */
+function calcBody() {
+  const rows = [
+    [['MC','mem'],['MR','mem'],['MS','mem'],['M+','mem']],
+    [['7','dig'],['8','dig'],['9','dig'],['÷','op']],
+    [['4','dig'],['5','dig'],['6','dig'],['×','op']],
+    [['1','dig'],['2','dig'],['3','dig'],['−','op']],
+    [['%','func'],['0','dig'],['.','func'],['+','op']],
+    [['±','func'],['AC','ac'],['⌫','func'],['=','eq']]
+  ];
+  const btns = rows.flat().map(function (p) { const l = p[0], c = p[1]; return '<button class="calc-btn ' + c + '" type="button" data-l="' + l + '">' + l + '</button>'; }).join('');
+  return '' +
+    '<div class="calc">' +
+      '<div class="calc-display"><div class="calc-history">&nbsp;</div><div class="calc-screen">0</div></div>' +
+      '<div class="calc-grid">' + btns + '</div>' +
+    '</div>';
+}
+function openCalc() {
+  openAppWindow('calc', { title:'Calculator', icon:'calc', width:268, height:398, max:false, body: calcBody(), postInit: (win) => {
+    const screenEl = win.querySelector('.calc-screen');
+    const histEl = win.querySelector('.calc-history');
+    const OPS = { '÷':'/', '×':'*', '−':'-', '+':'+' };
+    const G = { '+':'+', '-':'−', '*':'×', '/':'÷' };
+    let display = '0', prev = null, op = null, fresh = true, mem = 0;
+
+    const fmt = v => {
+      if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return 'Error';
+      let s = String(parseFloat(v.toPrecision(12)));
+      if (s.length > 12) s = Number(v.toExponential(5)).toString();
+      return s;
+    };
+    const current = () => display === 'Error' ? 0 : parseFloat(display);
+    const render = () => {
+      screenEl.textContent = display;
+      if (op && prev !== null) {
+        histEl.textContent = fresh ? fmt(prev) + ' ' + G[op] : fmt(prev) + ' ' + G[op] + ' ' + display;
+      } else { histEl.innerHTML = '&nbsp;'; }
+    };
+    const compute = (a, b, o) => o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : (b === 0 ? 'Error' : a / b);
+    const setError = () => { display = 'Error'; prev = null; op = null; fresh = true; render(); };
+
+    const digit = d => {
+      if (display === 'Error') { display = d; fresh = false; }
+      else if (fresh) { display = d; fresh = false; }
+      else {
+        if (display.length >= 12) return;
+        display = display === '0' ? d : display + d;
+      }
+      render();
+    };
+
+    const press = l => {
+      if (l === 'AC') { display = '0'; prev = null; op = null; fresh = true; render(); return; }
+      if (l === '±') {
+        if (display !== 'Error') {
+          display = display.startsWith('-') ? display.slice(1) : (display === '0' ? '0' : '-' + display);
+          fresh = false; render();
+        }
+        return;
+      }
+      if (l === '%') { display = fmt(current() / 100); fresh = true; render(); return; }
+      if (l === '⌫') {
+        if (display === 'Error') display = '0';
+        else if (display.length > 1) display = display.slice(0, -1) || '0';
+        else display = '0';
+        if (display === '-') display = '0';
+        fresh = false; render(); return;
+      }
+      if (l === 'MC') { mem = 0; display = '0'; fresh = true; render(); return; }
+      if (l === 'MR') { display = fmt(mem); fresh = true; render(); return; }
+      if (l === 'MS') { mem = current(); return; }
+      if (l === 'M+') { mem += current(); return; }
+      if (l === '.') {
+        if (display === 'Error') { display = '0.'; fresh = false; render(); return; }
+        if (fresh) { display = '0.'; fresh = false; render(); return; }
+        if (!display.includes('.')) display += '.';
+        render(); return;
+      }
+      if (l === '=') {
+        if (op === null || display === 'Error') return;
+        const r = compute(prev, current(), op);
+        if (r === 'Error') { setError(); return; }
+        display = fmt(r); prev = null; op = null; fresh = true; render(); return;
+      }
+      if (OPS[l]) {
+        if (display === 'Error') return;
+        if (prev === null) { prev = current(); }
+        else if (!fresh) {
+          const r = compute(prev, current(), op);
+          if (r === 'Error') { setError(); return; }
+          display = fmt(r); prev = r;
+        }
+        op = OPS[l]; fresh = true; render(); return;
+      }
+      if (/\d/.test(l)) { digit(l); return; }
+    };
+
+    win.querySelectorAll('.calc-btn').forEach(btn => btn.addEventListener('click', () => press(btn.dataset.l)));
+    win.addEventListener('keydown', e => {
+      const map = { '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9', '.':'.', '+':'+', '-':'−', '*':'×', '/':'÷', 'Enter':'=', '=':'=', 'Backspace':'⌫', '%':'%', 'c':'AC', 'C':'AC' };
+      const key = map[e.key];
+      if (key === undefined) return;
+      e.preventDefault();
+      press(key);
+    }, true);
+    render();
+  } });
+}
+
+/* ================= wallpaper picker ================= */
+function wallpaperBody() {
+  const thumbs = WALLPAPERS.map(w =>
+    '<button class="wp-thumb" type="button" data-id="' + w.id + '">' +
+      '<span class="wp-grad" style="background:' + w.css + '"></span>' +
+      '<span class="wp-name">' + w.name + '</span>' +
+    '</button>').join('');
+  return '' +
+    '<div class="wp-wrap">' +
+      '<div class="wp-note">Choose a wallpaper — the selection is saved automatically.</div>' +
+      '<div class="wp-grid">' + thumbs + '</div>' +
+    '</div>';
+}
+function openWallpaper() {
+  openAppWindow('display', { title:'Display Properties', icon:'display', width:492, height:372, max:false, body: wallpaperBody(), postInit: (win) => {
+    const wrap = win.querySelector('.wp-grid');
+    const mark = () => wrap.querySelectorAll('.wp-thumb').forEach(t => t.classList.toggle('active', t.dataset.id === wallpaperId));
+    wrap.addEventListener('click', e => {
+      const t = e.target.closest('.wp-thumb'); if (!t) return;
+      applyWallpaper(t.dataset.id); mark();
+    });
+    mark();
+  } });
+}
+
+/* ================= recycle bin ================= */
+function openRecycle() {
+  openAppWindow('recycle', { title:'Recycle Bin', icon:'bin', width:360, height:264, max:false, body:
+    '<div class="bin-wrap">' +
+      '<span class="bin-ic">' + ICONS.bin + '</span>' +
+      '<p class="bin-msg">The Recycle Bin is empty.</p>' +
+      '<p class="bin-sub">0 object(s)</p>' +
+    '</div>', postInit: null });
+}
+
+/* ================= menus ================= */
+function hideStart() { startMenu.hidden = true; startBtn.classList.remove('open'); startBtn.setAttribute('aria-expanded', 'false'); }
+function hideContext() { contextMenu.hidden = true; }
+
+function showContext(x, y) {
+  contextMenu.hidden = false;
+  contextMenu.style.left = Math.max(4, Math.min(x, window.innerWidth - 210)) + 'px';
+  contextMenu.style.top = Math.max(4, Math.min(y, window.innerHeight - 170)) + 'px';
+}
+
+const actionsByName = {
+  about: openAbout,
+  notes: openNotes,
+  calc: openCalc,
+  wallpaper: openWallpaper,
+  recycle: openRecycle,
+  refresh: () => applyWallpaper(wallpaperId),
+  shutdown: showShutdown
+};
+
+const START_ITEMS = [
+  { action:'about', label:'About PC', icon:'info' },
+  { action:'notes', label:'Notes', icon:'note' },
+  { action:'calc', label:'Calculator', icon:'calc' },
+  { sep:true },
+  { action:'wallpaper', label:'Change Wallpaper…', icon:'display' },
+  { sep:true },
+  { action:'shutdown', label:'Shut Down…', icon:'power' }
+];
+const startItemsEl = startMenu.querySelector('.sm-items');
+START_ITEMS.forEach(it => {
+  if (it.sep) { const s = document.createElement('div'); s.className = 'sm-sep'; startItemsEl.appendChild(s); return; }
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sm-item' + (it.action === 'shutdown' ? ' danger' : '');
+  b.innerHTML = '<span class="mi-ic">' + ICONS[it.icon] + '</span><span class="mi-label">' + it.label + '</span>';
+  b.addEventListener('click', () => { hideStart(); hideContext(); actionsByName[it.action](); });
+  startItemsEl.appendChild(b);
+});
+
+const CTX_ITEMS = [
+  { action:'about', label:'About PC' },
+  { sep:true },
+  { action:'wallpaper', label:'Change Wallpaper…' },
+  { action:'refresh', label:'Refresh' }
+];
+CTX_ITEMS.forEach(it => {
+  if (it.sep) { const s = document.createElement('div'); s.className = 'sm-sep'; contextMenu.appendChild(s); return; }
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sm-item';
+  b.innerHTML = '<span class="mi-label">' + it.label + '</span>';
+  b.addEventListener('click', () => { hideContext(); actionsByName[it.action](); });
+  contextMenu.appendChild(b);
+});
+
+startBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const open = startMenu.hidden;
+  startMenu.hidden = !open;
+  startBtn.classList.toggle('open', open);
+  startBtn.setAttribute('aria-expanded', String(open));
+  if (open) hideContext();
+});
+
+document.addEventListener('pointerdown', e => {
+  if (!startMenu.hidden && !startMenu.contains(e.target) && !startBtn.contains(e.target)) hideStart();
+  if (!contextMenu.hidden && !contextMenu.contains(e.target)) hideContext();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { hideStart(); hideContext(); }
+  if (!shutdownEl.hidden && (e.key === 'Enter' || e.key === ' ')) hideShutdown();
+});
+
+desktopEl.addEventListener('contextmenu', e => { e.preventDefault(); hideStart(); showContext(e.clientX, e.clientY); });
+iconsEl.addEventListener('contextmenu', e => { e.preventDefault(); hideStart(); showContext(e.clientX, e.clientY); });
+
+/* ================= shutdown ================= */
+function showShutdown() {
+  hideStart(); hideContext();
+  shutdownEl.hidden = false;
+}
+function hideShutdown() { shutdownEl.hidden = true; }
+shutdownEl.addEventListener('click', hideShutdown);
+
+/* ================= desktop icons ================= */
+const DESKTOP = [
+  { label:'My Computer', icon:'computer', open: openAbout },
+  { label:'Notes', icon:'note', open: openNotes },
+  { label:'Calculator', icon:'calc', open: openCalc },
+  { label:'Display', icon:'display', open: openWallpaper },
+  { label:'Recycle Bin', icon:'bin', open: openRecycle }
+];
+function selectIcon(el) {
+  document.querySelectorAll('.d-icon.sel').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+DESKTOP.forEach(d => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'd-icon';
+  el.innerHTML = '<span class="ic">' + ICONS[d.icon] + '</span><span class="lbl">' + d.label + '</span>';
+  el.addEventListener('click', () => selectIcon(el));
+  el.addEventListener('dblclick', () => d.open());
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); d.open(); } });
+  iconsEl.appendChild(el);
+});
+desktopEl.addEventListener('pointerdown', () => {
+  document.querySelectorAll('.d-icon.sel').forEach(x => x.classList.remove('sel'));
+});
+
+/* ================= clock ================= */
+function tick() {
+  const d = new Date();
+  let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12; if (h === 0) h = 12;
+  clockEl.textContent = h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+  const up = document.getElementById('aboutUptime');
+  if (up) {
+    const s = Math.floor((Date.now() - bootTime) / 1000);
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    up.textContent = hh + ':' + mm + ':' + ss;
+  }
+  const disp = document.getElementById('aboutDisplay');
+  if (disp) disp.textContent = window.innerWidth + ' × ' + window.innerHeight + ' px';
+}
+setInterval(tick, 1000); tick();
+
+/* ================= init ================= */
+applyWallpaper(wallpaperId);
+
+})();
+</script>
+</body>
+</html>
