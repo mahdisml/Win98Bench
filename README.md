@@ -21,21 +21,21 @@ With official recommended sampling settings
 
 live results :
 
-inkling2 atomic IQ3_XXS : https://win98bench.vercel.app/results/inkling2-atomic-iq3xxs-max.html
+inkling2 mini atomic IQ3_XXS (12.6 GB) : https://win98bench.vercel.app/results/inkling2-atomic-iq3xxs-max.html
 
-inkling2 bartowski IQ2_XXS : https://win98bench.vercel.app/results/inkling2-bartowski-iq2xxs-max.html
+inkling2 mini bartowski IQ2_XXS (10.3 GB) : https://win98bench.vercel.app/results/inkling2-bartowski-iq2xxs-max.html
 
-inkling2 unsloth IQ3_XXS : https://win98bench.vercel.app/results/inkling2-unsloth-iq3xxs-max.html
+inkling2 mini unsloth IQ3_XXS (11.7 GB) : https://win98bench.vercel.app/results/inkling2-unsloth-iq3xxs-max.html
 
-inkling2 unsloth Q2_K_XL : https://win98bench.vercel.app/results/inkling2-unsloth-q2xl-max.html
+inkling2 mini unsloth Q2_K_XL (9.14 GB) : https://win98bench.vercel.app/results/inkling2-unsloth-q2xl-max.html
 
-qwen4b35 Qwencloud website : https://win98bench.vercel.app/results/qwen4b35-qwencloud-max.html
+qwen4 35B-A3B Qwencloud website : https://win98bench.vercel.app/results/qwen4b35-qwencloud-max.html
 
-qwen4b35 unsloth IQ2_XS : https://win98bench.vercel.app/results/qwen4b35-unsloth-iq2xs-max.html
+qwen4 35B-A3B unsloth IQ2_XS (13 GB) with IQ4_NL engram (11.5 GB) : https://win98bench.vercel.app/results/qwen4b35-unsloth-iq2xs-max.html
 
-qwen4b35 unsloth Q3_K_XL : https://win98bench.vercel.app/results/qwen4b35-unsloth-q3kxl-max.html
+qwen4 35B-A3B unsloth Q3_K_XL (19.4 GB) with IQ4_NL engram (11.5 GB) : https://win98bench.vercel.app/results/qwen4b35-unsloth-q3kxl-max.html
 
-qwen4b35 unsloth Q5_K_S : https://win98bench.vercel.app/results/qwen4b35-unsloth-q5ks-max.html
+qwen4 35B-A3B unsloth Q5_K_S (25.9 GB) with IQ4_NL engram (11.5 GB) : https://win98bench.vercel.app/results/qwen4b35-unsloth-q5ks-max.html
 
 Share your results !
 
